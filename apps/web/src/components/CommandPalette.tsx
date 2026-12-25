@@ -130,6 +130,7 @@ import { useStableCallback } from "../hooks/useStableCallback";
 import { readLocalApi } from "../localApi";
 import { desktopLocalBackendId } from "../connection/desktopLocal";
 import { filesystemEnvironment, useFilesystemReadAccess } from "../state/filesystem";
+import { usePagePanelRef } from "../state/pagePanel";
 import { projectEnvironment } from "../state/projects";
 import { useEnvironmentQuery } from "../state/query";
 import { serverEnvironment } from "../state/server";
@@ -192,12 +193,7 @@ import {
   useCommandPalettePopupMount,
   useCommandPaletteStore,
 } from "../commandPaletteStore";
-import {
-  ISSUES_PANEL_REF,
-  PULL_REQUESTS_PANEL_REF,
-  selectActiveRightPanel,
-  useRightPanelStore,
-} from "../rightPanelStore";
+import { selectActiveRightPanel, useRightPanelStore } from "../rightPanelStore";
 import { getLatestThreadForProject, sortThreads } from "@t3tools/client-runtime/state/thread-sort";
 import { effectiveSnoozed } from "@t3tools/client-runtime/state/thread-settled";
 import {
@@ -590,20 +586,14 @@ function OpenCommandPaletteDialog(props: {
   const issuesPanelEnvironmentId =
     environments.find((environment) => environment.serverConfig?.environment.capabilities.issues)
       ?.environmentId ?? null;
+  const pagePanelRef = usePagePanelRef();
   const referencePanelRef =
-    pathname === "/pull-requests"
-      ? environments.some((environment) => environment.serverConfig !== null)
-        ? PULL_REQUESTS_PANEL_REF
-        : null
-      : pathname === "/issues"
-        ? issuesPanelEnvironmentId !== null
-          ? ISSUES_PANEL_REF
-          : null
-        : activeThread
-          ? scopeThreadRef(activeThread.environmentId, activeThread.id)
-          : paletteRouteTarget?.kind === "draft" && activeDraftThread?.threadId
-            ? scopeThreadRef(activeDraftThread.environmentId, activeDraftThread.threadId)
-            : null;
+    pagePanelRef ??
+    (activeThread
+      ? scopeThreadRef(activeThread.environmentId, activeThread.id)
+      : paletteRouteTarget?.kind === "draft" && activeDraftThread?.threadId
+        ? scopeThreadRef(activeDraftThread.environmentId, activeDraftThread.threadId)
+        : null);
   const activeCopyThreadOrDraft =
     activeThread ?? (paletteRouteTarget?.kind === "draft" ? activeDraftThread : null);
   const activeCopyProject = activeCopyThreadOrDraft
